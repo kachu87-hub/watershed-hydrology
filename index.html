@@ -83,6 +83,23 @@
     #tabBar button.active { background: #0284c7; color: #fff; }
     .tabpane { display: none; flex-direction: column; gap: 12px; }
     .tabpane.active { display: flex; }
+    /* 僅 ①②⑤ 顯示地圖；其餘分頁隱藏地圖，左側面板改全寬 */
+    body.nomap #rightPanel, body.nomap #vSplit { display: none !important; }
+    body.nomap #leftPanel { display: flex !important; width: 100% !important; max-width: 100vw !important; }
+    body.nomap .tabpane { width: 100%; max-width: 1700px; margin-left: 0; margin-right: 0; }
+    /* 頂部（標題、狀態、分頁列、步驟提示、指標列）在所有分頁固定為與 ① 相同的寬度與位置（靠左） */
+    body.nomap #leftPanel > :not(.tabpane) { width: 647px; max-width: 100%; align-self: flex-start; }
+    /* ③④⑥ 兩欄：左欄固定 647 px（同頁首寬度），右欄成果拉到頁首右側（寬度 ≥ 1100px；較窄時維持單欄） */
+    #t4Right { display: flex; flex-direction: column; gap: 12px; }
+    @media (min-width: 1100px) {
+      body.nomap #pane_t3.active, body.nomap #pane_t4.active, body.nomap #pane_t5.active { display: grid; grid-template-columns: 647px minmax(0, 1fr); gap: 12px; align-items: start; max-width: none; }
+      body.nomap #pane_t3.active > .stepnav, body.nomap #pane_t4.active > .stepnav, body.nomap #pane_t5.active > .stepnav { grid-column: 1 / -1; }
+      body.nomap #pane_t3.active > .card:nth-child(1), body.nomap #pane_t4.active > .card:nth-child(1), body.nomap #pane_t4.active > .card:nth-child(2) { grid-column: 1; }
+      body.nomap #pane_t3.active > .card:nth-child(2) { grid-column: 2; grid-row: 1; position: sticky; top: 14px; margin-top: calc(-1 * var(--hdrH, 0px)); max-height: calc(100vh - 28px); overflow: auto; }
+      body.nomap #pane_t4.active > #t4Right { grid-column: 2; grid-row: 1 / span 2; margin-top: calc(-1 * var(--hdrH, 0px)); }
+      body.nomap #pane_t5.active > .card:nth-child(1) { grid-column: 1; grid-row: 1; }
+      body.nomap #pane_t5.active > #reportPreviewCard { grid-column: 2; grid-row: 1; margin-top: calc(-1 * var(--hdrH, 0px)); }
+    }
     #vSplit { width: 7px; flex: none; cursor: col-resize; background: #334155; }
     #vSplit:hover { background: #38bdf8; }
     /* 以屬性選擇器放大面板內以 inline style 指定之小字（僅限左側面板與成果區，不影響報告視窗） */
@@ -150,7 +167,7 @@
 <body>
 
 <div id="leftPanel">
-  <div style="display:flex; align-items:center; gap:10px;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGkAAAAtCAYAAACtS0VAAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAABX4SURBVHhe7Zt5dFzVfcc/b2Y0q3bJkiVv2LK8L9iy5QWBbcAm4GCHEIMpkIW0KZBmKW1DmvYknASaBihtT9qwpA2QhphgaoMpENqAQ4mxjQNesI28ah/Nvs+8Zd57t3+MNPaMJFsyTk5S8jnn+nju/b2rmft993d/d5OEEII/8DuNpTjjD/zu8QeRfg/4g0i/B0hjGpOEwMjKGIaKMHSEMIstLiqSZEGy2rBaHVhLXCBJxSa/VQzD5NCRdp752QscbT/JD7//d0xoHF9sxvtHjrHp9i8iKwpfv+cu7vrjW4tNEELw5q53+OGTW0hnZJ589EGqKiuKzWAsPUnPyqjpIFk1iaGpmIaBaZq/kTT43ghhYuoaWTWJmg6iZ+XirzVmHv23Z5gyp23YNGvx1bx/5FjeVtd1Orp6eea5F9n8uS8zfeFqPrH5C2zd/gpHPjjOnV/9W/p9gYL6R4skSXR19fKr3b9m/8EjvPzazmKTPKMSSVMS6EoCPathGDqGoePz9tDTcZqQ30c0FCIavjgp5PcTDvjJZrMF30EIga4k0JREQf5vgm07fs7ito/TtGA1q6/dzDfue4jde9/DNHOew2azcf21V/FXX/kClZXlxY+PmvUfW0PTtCkAbN3+CslkqtgERuPuNCWBmZUxDZ1MMoGelSlxePD199N56jghvw+rxYrDUYIkSZyzslFgGgZOp5PmeQuZPK0Zm62k2ASLzYXddWGNc/J0J8dPdNDV4+Xhf34C3TC48/O3snDeLGwlNlpbFrJl60v8/SOP5p+pKC/D4bATCIZpbKjnxWefoG5cTUG9ZzMadzfItx74J368ZRsb16/lG39597D1nlMkPSujKwmEaaLIKZR0inQ8iN3pxu4qRdN0Thw7yv69u0jGIridDqw2a3E1Y0JCwuFyUz9hCnMuXcLUGXOwWIZ2eJuzHFuJqzh71LzwX//NV772bSoryvnPZ37A9GmX5Mse/bdn+PtHHmXxpfN46rGHqCgv45nnXuQb9z00okjhcJQ//crf0Of1oWoa4UgMALfLSWVFOS2L5lNa6uHNt/YUPJfO5Fy4xz30tzz0wDdoW7HkHO5OCAw1iRACTZXJqiqpmJ9kzEcqHiSTiCKJLPMWXMoNt3yO5jkLiSaSpNMypmEgTPOCkmkayJkUvt5O3v/1Xk61HwZJyo9TgxhqEkZ+v87L/oNHAZg8qZFxtUPfXgB7iQ2bzQZA/bja4uICDNOkr9+P1xfICwSQkRW8vgDBUJhwOIrXFyhI8USSeCI5JN/rC6AoKpxrTDKycm4cyKqoskw6HiIZ82NkNTKJMImIFzkVI5MI43RYuX7TrWz+3N0Ii41oPImu68VVjh4hUDIp/N4uDu3bw7FD+7FIUoEoYiDSvBDiiSTvHTwMwOKF86goLys2GTNOp4ON66/mlk0buHzl0nz+/LkzuWXTBq5ctZK2FUu4ZdOGfNp0w3VUV+UiupKSEjZ+fG1BeWNDHZzL3WlylKySJpOKI6fiRP2dZNVMgY0kWXCWVuJwlmK12Smvqcdic/Lajud5/9292G0STod9WHc1GoQQOJwuauonMq9lGc1zF2CVrDAQiVtsduyuquLHzsu+9w6x+TNfwjBNnnr8YVa3LSsoH3R31VUVXLX6Mmw2G719/bz19j4kSWLdlW1UV+f+bmVFGXf/ye2Ul5Xmn//hU89y/4P/AsCdn7+Vr99zJ9Iw04d0RuaOu/6KPfsOjOhGOVdPMo0sipxCTidJRvqHCMRAiCwnI6TiATQlRTTQSzrmZ93HN3LjbXdQM34Ssqajadkh7mo0SJKEqsiE/b0c3b+PE4cPktVyLgBAGGPvrUIIdrzyC3TDQAjBZ77wF/kQ/ObP/Fl+jACIRONs3f4KW7bu4K239+Wff+31t9iydQdbtu7gxZd/kXdLAKqqsWvPu/nPTz/znxx4/4P85wthRJGEaSIMAzUdR80k8/mmaaIoakGj65pCKhZATsfIJCPEQ14mTpzAhpv+iJaVq7F7KkhnZLK6jmkKTDH6JABFlgl4uzmy/x1Oth9GVZTcd7yAyfSJU53816uvF2cPi8ViYXz9OBrH11FTXZnPrygvo3F8HY3j65jQUI/1LE/hD4Q4fPTMXEtWFL51/z8SjcXzeWNlRJGGQwjQsln6+v1EonG0s+YyQpio6TjpeIhMMkIi4kcys7SuuIxrNtzIjPktaFmTaCJFJDbGFE/hC4Q4dqydXW++ztGD76KqOaHGgq7rPPHkFiLRXIPV19Xy6vaneOS7f1tsCkBrywLeePmn7H5jGz/f/jSNDfUAPPidr7P7jW3sfmMbz//kB9TUnHG5O/93N8FQ5Kxa4ODhD/j3Hz+HrCgEguF8CobCqFquDQ3DIBSJ5stC4Uh+XM+FLiMw1EEJEIJEMoPDVUbSF6SqooyyUk9uYJckDF1DScXQNQU9q6JrCrU1Vay6+hrmLFhMKi0X1CwG3BrCJD/YjOQaJYkSm42qmhos0pjeLwB03SAQDOc/W61WaqurRhU42Gy2fJjc0dVbXAxAMpli20uvFeStalvG23vf47F//ymqqvHEk1sKygfxB0Jce8Nn859dTidb/+NfmT935th6Ug4Ji9XKouWrmdw0j0gsTV9/AFnVYKDRhTDJqhkyiTDpeJBMMkos5KWufhxLmyy0znDSOtNN60w3iyabTK1RWLR0OU1N05nePIPpM0ZIzTOYMnUqmqqQTiXGPM45nQ5WtC4uzh4VTqc9P6h3dPUUFwOw8609HDh0tCBIWNqygGvXrqK1ZQGzZzYV2I+Wc/ak4RADE86Kqhpq6ycw8ZLpHDmwm66eHioryqirrUIa8NGmqaNkEsiZJF3dXiZNS1HbKCO6XkLIQTJZ2HcsyZLbHiMeCaLIMkZWG3EhNZVKcvjgfsrKKmiYNGXYiOl8tLYs4NabNrJtR+Ebfz7cLhcTJzQAEAiGUVUNh8OeLw+Ho3z/sacBWLumjbfe3oesKNisNr5812cp9biprqqkbcWZ8Dwjy3z13u+w/+AR6utqeerxh6kdiBotFonKityqyvl7knTGC8GAK5JyQlksFqpr6mm7agPLLl+HrBmc6uwlmUqf9QBICCxWiZCvH9M9EWGqCMXP6U4vtTOuxOqsQZFlYoE+jh/cxYkDvxqSDr+zk1/+fAfRSJj5i5dSWnp+FzUcly6Yy+ZPXV+cPSLefj9P/eR5Tnf20NyUW5Xo7esviAIB9h86yolTnZSXlbL2qraCsuamS2gYX4fDkeuNg2lcbQ0Oe27Za9D1DpbV1lTnJ9LnF6mInIORzggn5f6ZNG0mH7vhNmbOa6Gsqg6LtbCTupwOMpk0su4ARzVR2U5SqqNxwQaSiSR6ViXs78ZisSAVJVNAMBxD0wWtl62icdLkgrrHgtVqOWcPFKaJ1+cHYM++A1x9/W1853vfJxyJMnvmdCRJorfPR5/Xx8nTnezZdwCAthVLuOKyVj5x/TpmNV+YWxuJUYhU2JWEEAOfzuQN/mibzc6sBUuorKrBarMXBAgetxPTMIlEE5iuSfgzHmpmrUdyVKDrOmFvV8EcaBAhBLF4kmA4xtyFi5k9byEWy4dbHxzE2+9n6aqNfP6L9+bzXn5tJz959oUCuxnN0/C4XTRNnUx9XS2yonDoSDu9fT42f/ZLPPWT53E6Hdzx6Zu4ffMN53wJLoRRiDQ8w30PSZKQJAslDhcWW0lBkOZ0OJAkiXA4jGqfgLVqBlVTWtF1SCcixCK+YX9cOqPQ3dtP46QptCxvw+lyF5tcVBbMm03duBpsNht//Jmb2f3GNl7d9iRzZjUzblwNixbOBWD7jtfYteddhBCUDLis1W3LmDF9alGNH56xi5Rv+aENykCxw1WK1WIraHSrxYK9xEoikcJwNFDTdDk2Tx2aqhDydgwbdmvZLF09XqwlDq646mNU144rNvlQDM6T9r35IvvefJHH/vkBmpum8L1v38unPnEtr7y2kxv/6E5WXPlJVlz5SdbfeAeTJzbCwNLSE09uwWa1jkqY4TYb5yxZm3eXg7367PJ7/vp+uBCRBLluNLxEuR5md7iwWG0FbkkAbrcTRVEx3JNxNS5HNwSRQB9KZuhmlxCC3j4/iWSates30jg5tzl2MSkerKsqK7DZbKy+fDnZbHbIqnRXdx+r2pbR2rIwX8e8uTOZ1TytoN6LzYgLrHLCRyoeJhbsIxnpxzRy62/pjExHt49P3X4nthL7EBel6zrpeG5+FA10I0wjXxYMRQhF0yy7/CrKK6qJhYP0njqMphRGgwD+QJiunn6WrLicq67bOOTvDOIsy60CXGz2HzpKf38ugBhkcFMwFI7wxXu+RSAY4unH/4EF82YV2A236Te42TgWGhrqWbRgzthFSqVlOnt8bPr0XVhtud3YQfSsRioeQU5Fifg68gIJITBMkz3vHGJcwwSuvu6TZJJx/D0niQb7EAPb0oMkU2lOd3qpqRvP5s/+KSX2oS/DIL8pkX6XGLO7AzEkaBBCkFUVUvEImUSISP/pgh4E0NnlRSBxacsydE0lHY+QioeHCKSqGj5/CIfLzdXXbTynQB8Vxi6SAISUbzghTDRVJp2Mkoz4iPo7h6xOJ1NpvP1+pk6fQX3DJDKpJPFoEE0pnBDqukEwFEHRTFZccSXjxjd85AVitCKd3U65wCGXKYSJpshkElHioT4S4d4h62m6YdDd68PucLFkxRWkk0kyqRjpeLhgHiWEIDGwQj5r3kJmzJlPScmZZZePMucVaciLLEQuU4i8QLFgL6lYYIhAAKFQlGgsQcvyNmy2ElQlQzzkQ88WTlwVVcPrDzF+wiQWL1uJx3Nhyz7/HzmvSMUIIfC4PcjpBJlklGiwh0wiNGQMAlAUFX8wTHVtHdOaZ5NJJUknIqQThfstAE6ni8VLW5k7bx5WCQzTGG7q9JFkTCJJkoSn1MP8SxeRjkeI+rtyAg2zQyqEIBSJEk+kaFl2OaosYxomof6OYe0RJqaWRhgqwf5u+jqOoypDt+w/ioxJJACrRSIZ6iHY204mObRHCCHQszpeX5CevgBTp8+mvLwSXdeJ+LuHBAuDSFJuGz7s6yUW8pGMheg8dohQfy+mYQy7InEhmFoGNdKTT9n00N8wSNdLD/Cruyvpez13qGSQ4jqK6xKmgRrznrPusXDOeVI6HiYW6iMZ8WHouU29c6FlsyRTabp7fMhKlvGNjSxdfhmqohCPRgn3nx51Y9vsDkoranA43bg8ZYxrmISrtByrtXC5aazzpMDen3HsR3ecyZAsVM29mll3/Aibp/DkUddLD9Dz6kNMvfF+Jlz1Z/n8IXUMULPw48y5+2eokR4OfG8NZVNamHP3z4rNxswoelJx5DCUbFYnEo1z8nQPHxzrwFNezfKVy1m7qoVacRKbkcDXfRxN08gdLTk/uqYSC/aTiARIxkL0dZ4g0NdFJpXI9awPSdPmh1n8zXdoXPUnxNp/yemt9w55gaZc/ze0/SBWIBBA7aLraf1uez413fIIksWKu2Fmgd3F4rwiCWEO+fKDmKZJLJ6ko9tL+4kOTMnBkuWXsebyRSyc6sAV+SVa+9NUG+1MbpqBoRsY+lgaWJBJJYiFcmKFfD14u07S23UKVckd3rxQbO5qPBPmMvXG+ymfupR072F0OXcZoPe1R9j7taZ8Ch94qeBZi92No3oSjupJWB2l+Hf9GGftJTSsubPAzjQ0Tv70q+z9WhOHHr6GdG/uQCYDf2P//StRY14A1JiX/fev5PjThXVwPpEMQyca9KGdFS4PNowsK3R0ezl2spNkRmNhy0quXNXKkhllVOvHEKe3Ivr+B5vqJXv6BabUWqipn4Cu567MjBZJAkPXScXDeHs62LvrLT44fABN0y7KRNdid2NzV6ElAxhFNzZMXUNLBDCGOXM4iO9XT5L2HmXiuj/HUZlbIR9EDXWS6W/H3TiHRMc7HPvRHejpKAB6JoaWDMBgVGwaaMlAvvxsRhTJYrFid3qwldjRVC3fsEIIer1+3j96Al8gwpSm2ay7Zh2Lmz2MdwSgewfmqWcxwwcQSpgSi0GJGUX74DFmz59Pid2JrucOJo4FTcvS0dFFKiMztXk2bk8p0gWcGBoNE6+5h2UPnmLOXc9itY+8fyX7j+Pd+Tjl01oZ13pTcTH2qonM/+pLzP/KDupX3IYS7ibjP15sdl5G/JWS1YbT5aFu0nSQrOi6QSQa59f7j3D8ZBeesiqu23Aja5bPpNHeR0l0L/rRRzG9/4tQQmCeOZPntAqkVDfSyR8x69LlGIaBMYZxxTRN+voDKJpB68ormD5jDlarFaloi/63ihD0vPoweibGlA3fxOrwFFtgtbuRrCW5o2ieKhDigk7djiiS1epAslioqK6ntmEy/kCYo8c6MISFNWuv46ZNG5nk6sMW3oN5+jnM08+DEgKGaXwJPHYD3fc2ldmjTLikGd3I3eobCSHInXY1BYFghFA0wcKWZSxcshyLNbdPZbU6ih/7rRE98j8E391O/YpbqZi+srj4ojKySCUuJEmixO6gtuESyqrqmH/pYm66+UaaqlPE27cTav85oUNbiHuPkJINMiqoWdB00A0wxZnVOYsEbquK2bmNCePslJZXFrg90zTJ6jqqpiHLCql0mnA0Rl+/n+4+P7PmLuCy1WuxDggkSVLuHu2HRJcTqDEv9ooGrK7h76wWo8sJul7+LvbyOias/fIwa2ejw8wqBXMrTHNY72C977777ivOhIERW7Jg6ip2h5OGCZcwefJkFN8B/D3t9Hv78YfThJRSQmo5YcVFJG0hmrEQS5vEMwbJjElKMcmoAnVAOE3NYLcK7HULiEXjyLJMMpUmnkgRicQJBiMEI3FiyQxZQ8Lm8DBl2nTWrFuPu/TMzQWbsxyLdegtwPOR7jtCeP+LaPF+okdfx/uL75PufZ/xK2+net46hJElevi/SZzcTbJjH4nTe7G5K9CTIbSYF2ftJUQOvYr3jR9QUlZDuu8ooXe3E3p3O+meQ5RPa8XUZHy7nsZR2ci4pZsAiLXvJNn5LnXLbsZZMxldjhHc+xxKqBNnzWS6X3mQVPd+GtfcRdmUwgOcI05mBxm8jlmAMDGyMlk1g66myMoJNCWFJsfJqgpZOZ4vM7U0ppZAZJOgp5G0BG5PKbVzP4E3XcV77+0nmVbwlJZRVl5JeUUlZRWVlJWXU15RSUVlFaVlFdgdZ1zbh7mOWTwRtbkraFx9J5PW34vF5kCXE7z/j+tJdb1X8BxA6ZTFzP/zl4kcenXYyexguSHHh0xmO7d/E+/Ox5n7pW1UNF+Gqat0vnAf3p2PIXQNyWZn/MpPM+3mB7HYCt34eUViJKE4a0UccgPPwNkHYeqYpoGRVTB0FUPLoGsyejb3fwyNsspaNGsVvv4A1hI7bo8Hl9uNy+3BYXdgsVqHjQAtJS7szgsT6HcRU1fJpsKUlNYMEWeQUYnEwP3ZweuZF87AoUohQJgD58Zz4f5w1wPORpIkrI6yD3VP9veV/wPGVDEVlz9rowAAAABJRU5ErkJggg==" alt="砥柱 DiZhu" style="height:38px; background:#fff; border-radius:6px; padding:2px 6px;" /><h2 style="margin:0; font-size:20px; color:#f8fafc; letter-spacing:2px;">水文分析</h2></div>
+  <div style="display:flex; align-items:center; gap:10px;"><img src="data:image/png;base64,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" alt="砥柱 DiZhu" style="height:38px; background:#fff; border-radius:6px; padding:2px 6px;" /><h2 style="margin:0; font-size:20px; color:#f8fafc; letter-spacing:2px;">水文分析</h2><a href="docs/usage-manual.pdf" download="集水區水文分析_使用說明書.pdf" target="_blank" rel="noopener" style="margin-left:auto; font-size:12px; color:#7dd3fc; text-decoration:none; border:1px solid #334155; border-radius:6px; padding:4px 8px; white-space:nowrap;">📘 下載使用說明書</a></div>
   <div id="statusBox" class="status">
     請點擊「<strong>1. 依目前地圖中心載入 DEM 並算河道網</strong>」，或<strong>直接點擊地圖上的溪流位置</strong>，系統將自動載入 DEM、以點擊位置為控制點（或於下方輸入座標）並劃定集水區、徐昇面積與判別土石流潛勢溪流。
   </div>
@@ -188,6 +205,10 @@
     <label style="display:flex; align-items:center; gap:6px; font-size:11.5px; color:#38bdf8; margin:2px 0 6px 0;">
       <input type="checkbox" id="chkAutoExpand" checked style="width:auto; margin:0;" />
       集水區觸碰邊界框時，自動向山區上游擴張 DEM 範圍並重新完整追溯
+    </label>
+    <label style="display:flex; align-items:center; gap:6px; font-size:11.5px; color:#38bdf8; margin:2px 0 6px 0;">
+      <input type="checkbox" id="chkBurnRivers" checked style="width:auto; margin:0;" />
+      以水利署河川線校正 DEM 河道（把河川線所經格網降低 5 m 後再算流向，使藍色河道貼近真實河床；僅涵蓋水利署河川，小支流仍為純 DEM；會改變集水區結果，取消勾選即回到純 DEM，需重新載入 DEM 生效）
     </label>
     <button id="btnLoadDEM">1. 依目前地圖中心載入 DEM 並顯示藍色河道網</button>
     <details style="margin:2px 0 6px;">
@@ -412,13 +433,10 @@
       <select id="select_stormType">
         <option value="AUTO" selected>預設：同位序法（集中型）</option>
         <option value="SAMERANK">同位序法（集中型，規劃報告採用）</option>
-        <option value="ALTBLOCK">交替區塊法（依降雨強度公式）</option>
-        <option value="CHICAGO">Chicago 法（Keifer–Chu）</option>
-        <option value="HUFF">Huff 四分位法（需時資料暴雨事件）</option>
         <option value="EVENT">實測最大事件雨型（需時資料）</option>
         <option value="HORNER10">短延時交替區塊雨型（出流管制技術手冊；Horner／強度公式）</option>
       </select>
-      <div class="grid-4" style="margin-top:4px;">
+      <div class="grid-4" style="margin-top:4px; display:none;">
         <div style="grid-column: span 2;"><label>Chicago 峰值位置 r</label><input type="number" id="input_chicago_r" value="0.4" min="0.05" max="0.95" step="0.05" /></div>
         <div style="grid-column: span 2;"><label>Huff 四分位</label>
           <select id="select_huffQ"><option value="AUTO" selected>自動（場次最多者）</option><option value="1">第一四分位</option><option value="2">第二四分位</option><option value="3">第三四分位</option><option value="4">第四四分位</option></select></div>
@@ -430,11 +448,13 @@
           <option value="MANUAL10">固定 10 分鐘（出流管制技術手冊 4.3）</option>
         </select>
       </div>
-      <div style="font-size:11px; color:#94a3b8; line-height:1.5;">只影響單位歷線法之洪峰（合理化公式不受雨型影響）。報告會並列各雨型之洪峰比較。</div>
+      <div style="font-size:11px; color:#94a3b8; line-height:1.5;">雨型只決定 24 小時雨量的時間分配，只影響單位歷線法（A ≥ 1,000 ha）之洪峰；合理化公式（A &lt; 1,000 ha）不受雨型影響。報告會並列各雨型之洪峰比較。</div>
       <div id="stormTypeNote" style="font-size:11px; color:#7dd3fc; line-height:1.5;"></div>
     </div>
     <div style="border:1px solid #334155; border-radius:6px; padding:6px; margin:6px 0;" id="idfSourceBox">
       <label>降雨強度公式來源（合理化公式與短延時雨型使用）</label>
+      <div style="font-size:11px; color:#94a3b8; line-height:1.5; margin-bottom:3px;">公式來源只決定降雨強度 I：合理化公式用 I(t<sub>c</sub>)。單位歷線法的設計雨量 P<sub>24</sub>，有雨量資料時取 ③ 頻率分析結果，沒有雨量資料時取 Horner 的 I(1440)×24。</div>
+      <div id="idfModeNote" style="font-size:11.5px; color:#047857; line-height:1.5; margin-bottom:4px;"></div>
       <select id="select_idfSource">
         <option value="DIMLESS" selected>無因次降雨強度公式（預設，依年平均雨量 P）</option>
         <option value="HORNER">水利署 Horner 公式 I = a / (t + b)<sup>c</sup>（測站參數，106.12 版）</option>
@@ -655,6 +675,16 @@
       <input type="range" id="rngStAlpha" min="0" max="100" step="5" value="30" style="margin:0; flex:1;" />
       <span id="stAlphaVal" style="width:38px; text-align:right;">30%</span>
     </div>
+  </div>
+  <div class="card" id="reportPreviewCard">
+    <h3><span>📄 報告預覽</span>
+      <span style="display:flex; gap:6px;">
+        <button type="button" id="btnPreviewRefresh" class="secondary" style="width:auto; margin:0; padding:3px 10px; font-size:12px;">重新整理預覽</button>
+        <button type="button" id="btnPreviewNewTab" class="secondary" style="width:auto; margin:0; padding:3px 10px; font-size:12px;">在新分頁開啟（可下載 PDF）</button>
+      </span>
+    </h3>
+    <div id="reportPreviewHint" style="font-size:13px; color:#64748b; line-height:1.6; padding:12px 4px;">按左側「📄 產出集水區水文分析報告」後，報告會顯示在這裡；進入本頁時若已有分析結果，也會自動產生預覽。預覽為即時網頁版，實際換頁位置請在「新分頁」下載 PDF 確認。</div>
+    <iframe id="reportPreviewFrame" title="報告預覽" style="display:none; width:100%; height:calc(100vh - 130px); border:1px solid #cbd5e1; background:#fff; border-radius:4px;"></iframe>
   </div>
 </div>
 <div class="tabpane" id="pane_t6">
@@ -1490,13 +1520,20 @@ L.control.layers(baseLayers, {
   "河川水系線（水利署資料，依等級著色，供對照）": layerRivers,
   "TWD97 座標格網": layerGrid
 }).addTo(map);
-// 河川線資料（data/rivers.json）於首次開啟圖層時才載入
+// 河川線資料（data/rivers.json）：圖層首次開啟或 DEM 河道校正時才載入（兩者共用同一份）
+let riversDataPromise = null;
+function getRiversData() {
+  if (!riversDataPromise) {
+    riversDataPromise = fetch('data/rivers.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .catch(e => { riversDataPromise = null; throw e; });
+  }
+  return riversDataPromise;
+}
 let riversLoaded = false;
 layerRivers.on('add', async () => {
   if (riversLoaded) return; riversLoaded = true;
   try {
-    const res = await fetch('data/rivers.json'); if (!res.ok) throw new Error('HTTP ' + res.status);
-    const js = await res.json(), rend = L.canvas({ padding: 0.5 });
+    const js = await getRiversData(), rend = L.canvas({ padding: 0.5 });
     const col = ['#94a3b8', '#38bdf8', '#0ea5e9', '#0284c7', '#1d4ed8', '#4338ca', '#6d28d9', '#7e22ce'];
     js.f.forEach(([cls, ni, lines]) => {
       const nm = js.names[ni] || '其他河川';
@@ -1885,6 +1922,42 @@ async function loadDEMByCenterAndRange(centerLat, centerLng, rangeKm) {
 
   return await buildDemFromRaw(rawDem, width, height, zoom, txMin, tyMin, rangeKm, '');
 }
+// 河川線校正（burn-in）：把水利署河川線所經 DEM 格網的高程降低 depthM（僅作用於填窪／流向用的副本，
+// 不改 rawDem，故坡度、高程差等仍用原始高程）。經緯度 → 像素採 Web Mercator（與 Terrarium 圖磚一致），
+// 線段以 Bresenham 8 連通畫格。minCls：只取河川等級 ≥ 此值者（0 為未分類，略過）。回傳被降低的格數。
+const RIVER_BURN_DEPTH_M = 5;
+function burnRiversIntoDem(dem, width, height, zoom, txMin, tyMin, rivers, depthM, minCls) {
+  const S = Math.pow(2, zoom) * 256, x0 = txMin * 256, y0 = tyMin * 256;
+  const toPx = (lon, lat) => {
+    const r = lat * Math.PI / 180;
+    return [(lon + 180) / 360 * S - x0, (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * S - y0];
+  };
+  const mark = new Uint8Array(width * height);
+  const seg = (a, b) => {
+    if ((a[0] < 0 && b[0] < 0) || (a[1] < 0 && b[1] < 0) || (a[0] >= width && b[0] >= width) || (a[1] >= height && b[1] >= height)) return;
+    let x = Math.round(a[0]), y = Math.round(a[1]);
+    const xe = Math.round(b[0]), ye = Math.round(b[1]);
+    const dx = Math.abs(xe - x), dy = -Math.abs(ye - y), sx = x < xe ? 1 : -1, sy = y < ye ? 1 : -1;
+    let err = dx + dy;
+    for (;;) {
+      if (x >= 0 && x < width && y >= 0 && y < height) mark[y * width + x] = 1;
+      if (x === xe && y === ye) break;
+      const e2 = 2 * err;
+      if (e2 >= dy) { err += dy; x += sx; }
+      if (e2 <= dx) { err += dx; y += sy; }
+    }
+  };
+  for (const [cls, , lines] of rivers.f) {
+    if (cls < minCls) continue;
+    for (const ln of lines) {
+      let prev = null;
+      for (const p of ln) { const q = toPx(p[0], p[1]); if (prev) seg(prev, q); prev = q; }
+    }
+  }
+  let cnt = 0;
+  for (let i = 0; i < mark.length; i++) if (mark[i]) { dem[i] -= depthM; cnt++; }
+  return cnt;
+}
 async function buildDemFromRaw(rawDem, width, height, zoom, txMin, tyMin, rangeKm, srcLabel) {
   const n = width * height;
   setStatus(`正在執行 Priority-Flood 窪地填平與 D8 流向累積...`);
@@ -1892,6 +1965,14 @@ async function buildDemFromRaw(rawDem, width, height, zoom, txMin, tyMin, rangeK
 
   // 必須用 Float64：Float32 在高程 ≥2048 m 時最小間距 >0.0002，+0.0001 的微小坡度會被進位消失，造成高山區流向中斷
   const filledDem = new Float64Array(rawDem);
+  let burnNote = '';
+  const chkBurn = document.getElementById('chkBurnRivers');
+  if (chkBurn && chkBurn.checked) {
+    try {
+      const nb = burnRiversIntoDem(filledDem, width, height, zoom, txMin, tyMin, await getRiversData(), RIVER_BURN_DEPTH_M, 1);
+      burnNote = nb ? `已用水利署河川線校正河道（${nb} 格，降 ${RIVER_BURN_DEPTH_M} m）` : '範圍內無水利署河川線，未校正';
+    } catch (e) { burnNote = '⚠️ 河川線載入失敗，未校正河道（本機直接開啟 HTML 時請改用網頁版）'; }
+  }
   const visited = new Uint8Array(n);
   const heap = new MinHeap();
   for (let r = 0; r < height; r++) {
@@ -1950,7 +2031,7 @@ async function buildDemFromRaw(rawDem, width, height, zoom, txMin, tyMin, rangeK
   demState = { zoom, rangeKm, txMin, tyMin, width, height, west, east, north, south, dxMeters, dyMeters, rawDem, flowDir, flowAcc };
   try { updateThHint(); } catch (e) { }
   drawStreamNetwork();
-  setStatus(`✅ DEM 水文網格載入完成${srcLabel ? '（' + srcLabel + '）' : ''} (解析度約 ${dxMeters.toFixed(1)}m)。請直接在地圖藍色河道上點擊控制點！`);
+  setStatus(`✅ DEM 水文網格載入完成${srcLabel ? '（' + srcLabel + '）' : ''} (解析度約 ${dxMeters.toFixed(1)}m)${burnNote ? '；' + burnNote : ''}。請直接在地圖藍色河道上點擊控制點！`);
   return true;
 }
 
@@ -4985,9 +5066,12 @@ function runFrequencyAndHydrology() {
 
   // 只使用「勾選且有 CODiS 雨量資料」的測站；不再退回雪嶺等其他站。
   // 任一勾選站缺資料時停止演算，要求先上傳該站 Excel (或取消勾選該站)。
-  const useList = currentThiessenList.filter(s => s.checked);
+  let useList = currentThiessenList.filter(s => s.checked);
   const missing = useList.filter(s => !stationHasData(s));
-  if (useList.length === 0 || missing.length > 0) {
+  // 僅用 Horner 係數模式：選用 Horner 公式且（無勾選站或勾選站缺雨量資料）時，略過雨量載入與頻率分析
+  const hornerOnly = getIdfSource().src === 'HORNER' && (useList.length === 0 || missing.length > 0);
+  if (hornerOnly && useList.length === 0) useList = currentThiessenList.slice();
+  if (!hornerOnly && (useList.length === 0 || missing.length > 0)) {
     const names = missing.map(s => `<strong>${s.name}${s.withdrawn ? '(撤銷站)' : ''}</strong> (${s.id})`).join("、");
     clearHydrologyOutputs("請先上傳勾選雨量站之雨量 Excel（或取消勾選無資料的站）");
     setStatus(
@@ -4999,23 +5083,25 @@ function runFrequencyAndHydrology() {
   }
 
   let wSumP = 0, wTotal = 0;
-  useList.forEach(st => {
+  if (!hornerOnly) useList.forEach(st => {
     const db = getStationDB(st);
     wSumP += db.meanAnnualP * st.weight;
     wTotal += st.weight;
   });
 
-  const meanP = +(wSumP / wTotal).toFixed(1);
-  document.getElementById('input_MeanAnnualP').value = meanP;
+  // 僅用 Horner 模式：年平均雨量 P 只供「Horner 無效重現期改用無因次公式」時使用，沿用欄位現值（可手動輸入）
+  const meanP = hornerOnly ? (parseFloat(document.getElementById('input_MeanAnnualP').value) || 3000) : +(wSumP / wTotal).toFixed(1);
+  if (!hornerOnly) document.getElementById('input_MeanAnnualP').value = meanP;
 
-  const basis = buildBasinRainBasis(useList);
+  const basis = hornerOnly ? { method: 'horner', methodNote: '僅用 Horner 係數（未使用雨量資料）', mixNote: '', years: [], sample24: [], hourly: null, convInfo: null, clean: null } : buildBasinRainBasis(useList);
   if (olKeepVer !== rainDataVersion) { OL_KEEP = new Set(); OL_DROP = new Set(); olKeepVer = rainDataVersion; }
-  const screen = screenOutliers(basis.years, basis.sample24, OL_KEEP, basis.clean.cs.on, OL_DROP);
+  const screen = hornerOnly ? { years: [], sample: [] } : screenOutliers(basis.years, basis.sample24, OL_KEEP, basis.clean.cs.on, OL_DROP);
   const amsYears = screen.years;
   const sample24 = screen.sample;
-  renderCleanPanel(basis, screen);
-  const selectedEvents = resolveStormSelection(basis);
-  renderRainBasisPanel(basis, selectedEvents);
+  if (hornerOnly) { ['cleanPanel', 'rainBasisPanel'].forEach(id => { const e = document.getElementById(id); if (e) e.innerHTML = '<div style="color:#fbbf24;font-size:12px;">僅用 Horner 係數模式：未使用雨量資料。</div>'; }); }
+  else renderCleanPanel(basis, screen);
+  const selectedEvents = hornerOnly ? [] : resolveStormSelection(basis);
+  if (!hornerOnly) renderRainBasisPanel(basis, selectedEvents);
   const primaryDB = getStationDB(useList[0]);
 
   // 雨型：所選暴雨場次（流域加權逐時雨量）→ 同位序法；未勾選任何場次或無時資料則用內建預設雨型
@@ -5028,15 +5114,21 @@ function runFrequencyAndHydrology() {
   }
   // 多控制點：統一分布與共用雨型（取面積最大控制點之雨型）；本點自身雨型另存供彙整判定
   const stormPrm = readStormParams();
+  if (hornerOnly && ['SAMERANK', 'HUFF', 'EVENT', 'ALTBLOCK', 'CHICAGO'].includes(stormPrm.type)) stormPrm.type = 'HORNER10';   // 無雨量資料：自動改用短延時交替區塊雨型
   const sameRankPattern24 = [...stormPattern24];
   const P_ann0 = parseFloat(document.getElementById('input_MeanAnnualP').value) || meanP;
   const stormTyped = computeStormPatternByType(stormPrm.type, selectedEvents, P_ann0, stormPrm, sameRankPattern24);
   // 降雨強度來源（Horner／無因次）與短延時交替區塊雨型（各重現期各自由 I(t) 推得，時距 10 分鐘或依 Tc）
   renderHornerSuggest(useList);
   const idfSrc = getIdfSource();
-  const freq24 = analyzeStandardFrequency(sample24);
   const userChoice = document.getElementById('distSelect').value;
-  const selectedCode = userChoice === "AUTO" ? freq24.bestCode : userChoice;
+  let freq24;
+  if (hornerOnly) {
+    // 設計雨量 P24(T) = Horner I(1440) × 24（水利署延時頻率分析成果反推；未使用本工具之雨量頻率分析）
+    const q = {}; RETURN_PERIODS.forEach(T => { q[T] = idfAt(T, 24, P_ann0, idfSrc).I * 24; });
+    freq24 = { bestCode: 'HORNER', anyPassed: true, results: { HORNER: { code: 'HORNER', name: 'Horner 反推 24 hr', quantiles: q, pass: true, r: '-', chiSq: 0, chiCrit: 0, seWeibull: 0, seHazen: 0, sseWeibull: 0, sseHazen: 0, rankW: '-', rankH: '-', n: 0, binDetails: [] } } };
+  } else freq24 = analyzeStandardFrequency(sample24);
+  const selectedCode = hornerOnly ? 'HORNER' : (userChoice === "AUTO" ? freq24.bestCode : userChoice);
   const rz0 = calcRzihaTc(currentWatershedParams.L_m, currentWatershedParams.H_m);
   const targetT0 = parseInt(document.getElementById('returnPeriodSelect').value);
   const dsShort = shortStormStepHr((document.getElementById('select_stepMode') || {}).value, rz0.Tc_hr);
@@ -5051,7 +5143,7 @@ function runFrequencyAndHydrology() {
     stormTyped.note = `依${idfLabel}，各重現期距各自以 I(t) 計算 t = ${stepLabelOf(dsShort)}、…、24 小時之累積雨量，逐時段相減得時段雨量，最大者置於中間、其餘依交替區塊法右大左小排列（出流管制技術手冊 109.05 第 4.3 節；時距${dsShort === 1 / 6 ? '依手冊取 10 分鐘' : '依 t<sub>c</sub> = ' + rz0.Tc_hr.toFixed(2) + ' hr 之規則取 ' + dsShort + ' hr'}）；24 小時總雨量 P<sub>24</sub> 取自頻率分析成果。歷線之單位降雨延時 D 即採此時距。` + (idfSrc.hornerWanted && idfSrc.src === 'DIMLESS' ? '（尚未選定 Horner 測站，暫以無因次公式計算）' : '') + (idfSrc.src === 'HORNER' && HORNER_TS.some(T => !idfSrc.p[T]) ? `（Horner 參數於 ${HORNER_TS.filter(T => !idfSrc.p[T]).join('、')} 年無有效值，該重現期改用無因次公式）` : '');
   }
   stormPattern24 = [...stormTyped.pattern];
-  { const n = document.getElementById('stormTypeNote'); if (n) n.innerHTML = `採用：<strong>${stormTyped.label}</strong>${stormPrm.auto ? '（預設雨型；可於上方選單改選 Horner 交替區塊法等其他雨型，各雨型洪峰比較見雨型比較表）' : ''}。${stormTyped.note}`; }
+  { const n = document.getElementById('stormTypeNote'); if (n) n.innerHTML = `採用：<strong>${stormTyped.label}</strong>${stormPrm.auto ? '（預設雨型；可於上方選單改選其他雨型，各雨型洪峰比較見雨型比較表）' : ''}。${stormTyped.note}`; }
   const ownStorm = { pattern: [...stormPattern24], calc: stormCalc, events: selectedEvents, typed: stormTyped };
   let usedEvents = selectedEvents;
   {
@@ -5065,10 +5157,11 @@ function runFrequencyAndHydrology() {
   }
 
   const targetT = parseInt(document.getElementById('returnPeriodSelect').value);
-  const stationFreqs = computeStationFrequencies(useList, basis.convInfo);
+  const stationFreqs = hornerOnly ? [] : computeStationFrequencies(useList, basis.convInfo);
   {
     const box = document.getElementById('stationFreqBox'), body = document.getElementById('stationFreqBody');
-    if (box && body) {
+    if (box && hornerOnly) box.style.display = 'none';
+    else if (box && body) {
       box.style.display = 'block';
       const sum = stationFreqSummaryText(stationFreqs, selectedCode);
       body.innerHTML = stationFreqTablesHTML(stationFreqs, selectedCode, 'style="width:100%;border-collapse:collapse;font-size:11px;" border="1"') +
@@ -5077,7 +5170,10 @@ function runFrequencyAndHydrology() {
   }
 
   const bestDistBadge = document.getElementById('bestDistBadge');
-  if (freq24.results[selectedCode].pass) {
+  if (hornerOnly) {
+    bestDistBadge.textContent = 'Horner 反推 P24（未用雨量資料）';
+    bestDistBadge.className = "badge warn";
+  } else if (freq24.results[selectedCode].pass) {
     bestDistBadge.textContent = `檢定通過: ${selectedCode}`;
     bestDistBadge.className = "badge ok";
   } else {
@@ -5085,14 +5181,15 @@ function runFrequencyAndHydrology() {
     bestDistBadge.className = "badge warn";
   }
 
-  const freqReason = freqSelectionRationale(freq24, selectedCode, { userChoice, targetT, shared: null });
+  const freqReason = hornerOnly ? '本次未使用雨量資料，設計雨量 P<sub>24</sub>(T) 取水利署 Horner 公式於 24 小時（1440 分鐘）之降雨強度乘以 24，故不進行機率分布檢定與擇優。' : freqSelectionRationale(freq24, selectedCode, { userChoice, targetT, shared: null });
   { const fr = document.getElementById('freqReasonBox'); if (fr) fr.innerHTML = `<div style="color:#7dd3fc; font-weight:bold; margin-bottom:2px;">機率分布選用理由</div>${freqReason}`; }
   const freqBody = document.getElementById('freqTableBody');
   freqBody.innerHTML = '';
-  Object.values(freq24.results).forEach(r => {
+  if (hornerOnly) { const tr = document.createElement('tr'); tr.innerHTML = `<td colspan="6" style="color:#fbbf24;">僅用 Horner 係數：P<sub>24</sub>(T) = I(1440)×24，不做頻率分析</td><td><strong>${freq24.results.HORNER.quantiles[targetT].toFixed(1)} mm</strong></td>`; freqBody.appendChild(tr); }
+  (hornerOnly ? [] : Object.values(freq24.results)).forEach(r => {
     const isSel = r.code === selectedCode;
     const tr = document.createElement('tr');
-    if (isSel) tr.style.background = "#1e3a8a";
+    if (isSel) { tr.style.background = "#1e3a8a"; tr.style.color = "#ffffff"; }
     tr.innerHTML = `
       <td>${isSel ? '⭐ ' : ''}${r.name} (r=${r.r})</td>
       <td><strong>${r.chiSq.toFixed(3)}</strong></td>
@@ -5121,6 +5218,10 @@ function runFrequencyAndHydrology() {
   if (isShortStorm) idfUses.push({ label: '短延時雨型最短時距', tMin: dsShort * 60 });
   const idfInfo = { src: idfSrc.src, name: idfSrc.name, sid: idfSrc.sid, dist: idfSrc.dist, manual: idfSrc.manual, hornerWanted: idfSrc.hornerWanted, rows: idfRows, dimless: idfTarget, swapNote: idfSrc.swapNote || '', range: idfSrc.range || null, notice: hornerNotices(idfSrc, idfUses) };
   renderHornerWarn(idfInfo);
+  { const m = document.getElementById('idfModeNote');
+    if (m) m.innerHTML = hornerOnly ? '目前模式：<strong>僅用 Horner 係數</strong>（未使用雨量資料）。合理化公式用 I(t<sub>c</sub>)；單位歷線法設計雨量 P<sub>24</sub> = I(1440)×24，雨型自動採「短延時交替區塊雨型」。'
+      : idfSrc.src === 'HORNER' ? '目前模式：<strong>雨量資料＋Horner</strong>。合理化公式用 Horner 的 I(t<sub>c</sub>)；單位歷線法設計雨量取 ③ 頻率分析之 P<sub>24</sub>，雨型為上方所選雨型。'
+      : '目前模式：<strong>雨量資料＋無因次公式</strong>。合理化公式用無因次降雨強度公式；單位歷線法設計雨量取 ③ 頻率分析之 P<sub>24</sub>，雨型為上方所選雨型。'; }
   {
     const rT = idfRows.find(x => x.T === targetT);
     const hn = idfSrc.src === 'HORNER' && rT.abc;
@@ -5128,6 +5229,7 @@ function runFrequencyAndHydrology() {
     document.getElementById('idfFormulaBox').innerHTML = hn
       ? `Horner（${idfSrc.name}站／${HORNER_DIST_NAME[idfSrc.dist]}）：I = a/(t+b)<sup>c</sup>，T=${targetT} 年 a=${rT.abc[0]}, b=${rT.abc[1]}, c=${rT.abc[2]}，t = ${(rz.Tc_hr * 60).toFixed(1)} min → <strong>I<sub>${targetT}</sub> = ${rT.I.toFixed(2)} mm/hr</strong>（Horner R<sub>24</sub> = I(1440)×24 = ${r24.toFixed(0)} mm，僅供對照）`
       : `無因次降雨強度：I<sub>60</sub><sup>25</sup>=${idfTarget.I60_25.toFixed(2)}, a=${idfTarget.A.toFixed(2)} (迴歸係數，非集水區面積), B=55, C=${idfTarget.C.toFixed(3)} → <strong>I<sub>${targetT}</sub> = ${idfTarget.I_T.toFixed(2)} mm/hr</strong>` + (idfSrc.hornerWanted && idfSrc.src !== 'HORNER' ? '（尚未選定 Horner 測站）' : '') + (idfSrc.src === 'HORNER' && !rT.abc ? `<br><span style="color:#b45309;">⚠ T=${targetT} 年之 Horner 參數無效（水利署報告因頻率分析未通過檢核而不納入），本式已改用無因次公式，並非 Horner 結果。</span>` : '') + (rz.TcFloored ? `（t<sub>c</sub> 計算值 ${(rz.TcRaw * 60).toFixed(1)} min，依手冊取最小 10 分鐘）` : '');
+    if (hornerOnly) document.getElementById('idfFormulaBox').innerHTML += '<br><span style="color:#a7f3d0;">僅用 Horner 係數模式：未使用雨量資料，P<sub>24</sub>(T) = I(1440)×24 = ' + freq24.results.HORNER.quantiles[targetT].toFixed(1) + ' mm。</span>';
     { const nl = hornerNoticeLines(idfInfo.notice, idfInfo).filter(x => x.indexOf('超出適用範圍') === 0); if (nl.length) document.getElementById('idfFormulaBox').innerHTML += '<br><span style="color:#b45309;">⚠ ' + nl.join('<br>⚠ ') + '</span>'; }
   HORNER_TS.forEach(T => { const c = document.getElementById('hn_I_' + T); const r = idfRows.find(x => x.T === T); if (c) { if (idfSrc.src === 'HORNER' && r && r.mode === 'HORNER') c.textContent = r.I.toFixed(2); else if (idfSrc.src === 'HORNER' && r && r.fallback) c.innerHTML = `<span style="color:#fbbf24;" title="此重現期 Horner 無有效參數，已改用無因次公式">無效→${r.I.toFixed(2)}</span>`; else c.textContent = '—'; } });
   }
@@ -5172,10 +5274,8 @@ function runFrequencyAndHydrology() {
   const cmpDefs = [{ label: `本次採用（${stormTyped.label}）`, pattern: stormPattern24, fine: isShortStorm ? shortFineFn(targetT) : null }];
   const addCmp = (label, pattern, fine) => { if (pattern) cmpDefs.push({ label, pattern, fine: fine || null }); };
   const adoptedT = stormPrm.type;   // 本次採用之雨型不再於比較列重複出現
-  if (adoptedT !== 'SAMERANK') addCmp(STORM_TYPES.SAMERANK, sameRankPattern24);
+  if (adoptedT !== 'SAMERANK' && !hornerOnly) addCmp(STORM_TYPES.SAMERANK, sameRankPattern24);   // 僅用 Horner 模式無時雨量，不列同位序預設雨型
   if (adoptedT !== 'ALTBLOCK') addCmp(STORM_TYPES.ALTBLOCK, computeAltBlockPattern(P_ann0));
-  if (adoptedT !== 'CHICAGO') addCmp(`${STORM_TYPES.CHICAGO}（r=${stormPrm.r}）`, computeChicagoPattern(P_ann0, stormPrm.r));
-  if (adoptedT !== 'HUFF') { const h = computeHuffPattern(selectedEvents.map(e => e.hourly), stormPrm.huffQ); if (h) addCmp(`${STORM_TYPES.HUFF}（第${h.quartile}四分位）`, h.pattern); }
   if (adoptedT !== 'EVENT') { const e = computeEventPattern(selectedEvents); if (e) addCmp(`${STORM_TYPES.EVENT}（${e.event.startLabel.slice(0, 10)}）`, e.pattern); }
   if (!isShortStorm) { const fT = shortFineFn(targetT); addCmp(`${STORM_TYPES.HORNER10}（${stepLabelOf(dsShort)}；${idfSrc.src === 'HORNER' ? 'Horner' : '無因次公式'}）`, aggregateHourly(fT.pct, dsShort), fT); }
   // 雨型檢核：tc 視窗內最大雨量 ÷ 同重現期 IDF 公式 tc 延時雨量（<1 表示雨型在關鍵延時內雨量集中度不足）
@@ -5273,6 +5373,7 @@ function runFrequencyAndHydrology() {
     rowIntensities, idfCalib, useCalib,
     rowRat,
     stationFreqs,
+    hornerOnly,
     rowTri,
     rowScs,
     rowUH,
@@ -5953,13 +6054,15 @@ function renderStormPatternImageForReport(stormPattern24, targetT, patLabel) {
 }
 
 document.getElementById('btnGenerateReport').addEventListener('click', async () => {
+  const toNewTab = !!window.__reportNewTab; window.__reportNewTab = false;   // 預設：在 ⑥ 頁右欄預覽；「在新分頁開啟」才開新分頁
   if (!lastReportData) {
     setStatus("請先在地圖上點擊河道控制點完成集水區水文分析，再產出報告！", "warn");
     return;
   }
-  {
+  const previewFor = lastReportData;
+  if (toNewTab) {
     const miss = [];
-    if (typeof hasMissingActiveStations === 'function' && hasMissingActiveStations()) miss.push('仍有勾選之雨量站未上傳雨量資料');
+    if (typeof hasMissingActiveStations === 'function' && !lastReportData.hornerOnly && hasMissingActiveStations()) miss.push('仍有勾選之雨量站未上傳雨量資料');
     const cty = (document.getElementById('input_county') || {}).value, stm = (document.getElementById('input_stream') || {}).value;
     if (!cty || !cty.trim()) miss.push('縣市名稱未填（封面與檔名將留白）');
     if (!stm || !stm.trim()) miss.push('溪流名稱未填（封面與檔名將留白）');
@@ -5988,7 +6091,7 @@ document.getElementById('btnGenerateReport').addEventListener('click', async () 
   const stormImgUrl = renderStormPatternImageForReport(d.stormPattern24, d.targetT, (d.stormTyped && d.stormTyped.type === 'HORNER10') ? `Horner 交替區塊法（${d.stormTyped.dsShort ? (d.stormTyped.dsShort < 1 - 1e-9 ? Math.round(d.stormTyped.dsShort * 60) + ' 分鐘' : d.stormTyped.dsShort + ' hr') : ''}）逐時彙整` : (d.stormTyped ? stormTagOf(d.stormTyped).name : '同位序法'));
   let hydroImgUrl = "";
   try { hydroImgUrl = drawHydroReportImage(d.targetUhRes, d.targetT, d.dfMetrics); } catch (e) { console.error(e); }
-  setStatus("✅ 集水區水文分析報告已開啟於新分頁！");
+  setStatus(toNewTab ? "✅ 集水區水文分析報告已開啟於新分頁！" : "✅ 報告預覽已更新（⑥ 右欄）；要下載 PDF 請按「在新分頁開啟」。");
 
   const halfLen = Math.ceil(d.amsYears.length / 2);
   let table2Rows = "";
@@ -5999,7 +6102,7 @@ document.getElementById('btnGenerateReport').addEventListener('click', async () 
   }
 
   let table3Rows = "";
-  Object.values(d.freq24.results).forEach(r => {
+  (d.hornerOnly ? [] : Object.values(d.freq24.results)).forEach(r => {
     const isSel = r.code === d.selectedCode;
     r.binDetails.forEach((b, idx) => {
       table3Rows += `
@@ -6020,11 +6123,11 @@ document.getElementById('btnGenerateReport').addEventListener('click', async () 
   const distOrder = ["LN2", "LN3", "PT3", "LP3", "GUMBEL"];
   const allT = ["1.1", 2, 5, 10, 25, 50, 100, 200];
   let table4Rows = "";
-  allT.forEach(T => {
+  if (!d.hornerOnly) allT.forEach(T => {
     table4Rows += `<tr><td style="text-align:center;">${T}</td>` +
       distOrder.map(code => `<td>${d.freq24.results[code].quantiles[T].toFixed(1)}</td>`).join('') + `</tr>`;
   });
-  table4Rows += `
+  if (!d.hornerOnly) table4Rows += `
     <tr><td style="text-align:center;">Hazen SSE</td>${distOrder.map(c => `<td>${Math.round(d.freq24.results[c].sseHazen)}</td>`).join('')}</tr>
     <tr><td style="text-align:center;">Hazen SE</td>${distOrder.map(c => `<td>${d.freq24.results[c].seHazen.toFixed(1)}</td>`).join('')}</tr>
     <tr><td style="text-align:center;">Weibull SSE</td>${distOrder.map(c => `<td>${Math.round(d.freq24.results[c].sseWeibull)}</td>`).join('')}</tr>
@@ -6144,7 +6247,7 @@ document.getElementById('btnGenerateReport').addEventListener('click', async () 
   <p>(5) 設計洪水歷線：${fineUH ? '各時段' : '各小時'}有效降雨 R<sub>e,j</sub> = P<sub>24</sub>(T) × p<sub>j</sub>/100 之有效部分，${effNote}。每個降雨時段分為 ${fineUH ? Math.max(2, Math.round(uh.ds * 10)) : 10} 個子脈衝，各以三角形單位歷線（尖峰 0.208 A /T<sub>p</sub> 每 mm、峰於 T<sub>p</sub>、止於 T<sub>b</sub>）依時間延遲疊加，演算時距 Δt = ${(uh.dt || 0.25).toFixed(2)} hr，Q(t) = ΣΣ R<sub>e,j</sub> × u(t − τ<sub>j,m</sub>)，不再另作洪峰縮放。</p>
   <p>(6) ${d.targetT} 年重現期驗算：P<sub>24</sub> = ${P24T.toFixed(1)} mm，有效降雨總量 = ${Pe_total.toFixed(1)} mm（${d.CN_val ? 'CN 法' : '固定損失 φ = ' + d.phi_val + ' mm/hr'}）；疊加所得洪峰 Q<sub>p</sub> = <strong>${uh.Qp.toFixed(2)} cms</strong>，發生於第 ${uh.peakTimeHr} 小時；歷線下總體積 ΣQ·Δt = ${volCalc.toExponential(3)} m³，理論逕流體積 A × R<sub>e</sub> = ${volTheo.toExponential(3)} m³（比值 ${(volCalc / volTheo * 100).toFixed(1)}%）。</p>`;
 
-  const appendixFreqHTML = d.stationFreqs ? `
+  const appendixFreqHTML = (d.stationFreqs && d.stationFreqs.length) ? `
   <h3>附錄　各雨量站個別最大 24 小時暴雨頻率分析成果</h3>
   <p>依規劃報告做法，各雨量站先各自以五種機率分布進行頻率分析（樣本：${d.stationFreqs.map(x => x.st.name + '—' + x.method).join('；')}），成果列於下表；最後再就徐昇加權後之流域樣本（表 3、表 4）綜合評估，擇一分布套用至全集水區。${stationFreqSummaryText(d.stationFreqs, d.selectedCode)}流域採用 <strong>${d.selectedCode}</strong>。</p>
   ${stationFreqTablesHTML(d.stationFreqs, d.selectedCode, 'border="1"')}` : '';
@@ -6260,6 +6363,8 @@ document.getElementById('btnGenerateReport').addEventListener('click', async () 
     </tbody>
   </table>
 
+  ${d.hornerOnly ? `<h3>三、降雨量分析</h3>
+  <p>本次分析<strong>未使用雨量站歷史雨量資料</strong>，降雨強度採水利署「台灣地區雨量測站降雨強度－延時 Horner 公式參數分析」之係數（詳降雨強度計算步驟）。設計雨量 P<sub>24</sub>(T) 取 Horner 公式於 24 小時（1440 分鐘）之降雨強度乘以 24，即 ${RETURN_PERIODS.map(T => 'T=' + T + ' 年：' + d.freq24.results.HORNER.quantiles[T].toFixed(1) + ' mm').join('、')}。因未進行本工具之暴雨頻率分析與適合度檢定，本報告不含雨量資料整理、離群檢定及機率分布選用等內容。</p>` : `
   <h3>三、降雨量分析</h3>
   <p>經統計分析選用雨量站歷年降雨紀錄，計畫區徐昇加權年平均降雨量為 <strong>${d.P_annual.toFixed(1)} mm</strong>，歷年最大 24 小時暴雨量彙整詳附錄表 A-5${dataCutoffText(activeStations) ? '（' + dataCutoffText(activeStations) + '）' : ''}。年最大 24 小時暴雨量之推求方式：${d.basis ? d.basis.methodNote : ''}</p>
   ${d.basis && d.basis.mixNote ? `<p>${d.basis.mixNote}</p>` : ''}
@@ -6292,6 +6397,7 @@ document.getElementById('btnGenerateReport').addEventListener('click', async () 
   </table>
   ${noPassFreqParagraph(d.freq24, (d.basis && d.basis.sample24) || [], (d.basis && d.basis.years) || [], d.targetT)}
   ${d.freqReason ? `<p><strong>機率分布選用理由說明：</strong></p><p style="line-height:1.8;">${d.freqReason}</p>` : ''}
+`}
 
   <h3>五、雨型設計（${d.stormTyped.label}）</h3>
   <p>本次採用雨型：<strong>${d.stormTyped.label}</strong>。${d.stormTyped.note}${d.stormTyped.type !== 'SAMERANK' ? '以下並保留同位序法（規劃報告採用之集中型）之計算過程供對照，雨型比較見表 5-4。' : ''}</p>
@@ -6482,6 +6588,13 @@ ${pdfBlockHTML(`${rn.has ? rn.file : '集水區水文分析報告'}_${new Date()
 </html>
   `;
 
+  window.__lastReportHTML = reportHTML; window.__reportPreviewFor = previewFor;
+  if (!toNewTab) {
+    const fr = document.getElementById('reportPreviewFrame'), ph = document.getElementById('reportPreviewHint');
+    if (fr) { fr.srcdoc = reportHTML; fr.style.display = 'block'; }
+    if (ph) ph.style.display = 'none';
+    return;
+  }
   const win = window.open("", "_blank");
   win.document.write(reportHTML);
   win.document.close();
@@ -6996,6 +7109,17 @@ map.on(L.Draw.Event.CREATED, e => applyWatershedGeometry({ feature: e.layer.toGe
     if (i < STEP_ORDER.length - 1) { const b = document.createElement('button'); b.textContent = '下一步：' + tl(i + 1) + ' →'; b.onclick = () => window.showWsTab(STEP_ORDER[i + 1]); nav.appendChild(b); }
     pane.appendChild(nav);
   });
+  // ③④⑥ 兩欄：右欄成果往上拉，與頁首並排（量出頁首高度，供 CSS 負邊界使用）
+  const setHdrH = () => {
+    try {
+      const lp = document.getElementById('leftPanel'), pane = document.querySelector('.tabpane.active');
+      if (!lp || !pane || !document.body.classList.contains('nomap') || window.innerWidth < 1100) { document.documentElement.style.setProperty('--hdrH', '0px'); return; }
+      const y = pane.getBoundingClientRect().top - lp.getBoundingClientRect().top + lp.scrollTop - parseFloat(getComputedStyle(lp).paddingTop) - lp.clientTop;
+      document.documentElement.style.setProperty('--hdrH', Math.max(0, Math.round(y)) + 'px');
+    } catch (e) { }
+  };
+  window.addEventListener('resize', setHdrH);
+  setInterval(setHdrH, 1500);
   const showTab = (id) => {
     document.querySelectorAll('.tabpane').forEach(p => p.classList.toggle('active', p.id === 'pane_' + id));
     document.querySelectorAll('#tabBar button').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
@@ -7003,13 +7127,16 @@ map.on(L.Draw.Event.CREATED, e => applyWatershedGeometry({ feature: e.layer.toGe
     const hint = document.getElementById('stepHint'), hs = STEP_HINTS[id];
     if (hint) { hint.classList.toggle('on', !!hs); hint.innerHTML = hs ? `<span style="font-size:22px;">${hs[0]}</span><span>${hs[1]}</span>` : ''; }
     try { localStorage.setItem('wsTab', id); } catch (e) { }
+    { const nomap = !(id === 't1' || id === 't2' || id === 't6'); document.body.classList.toggle('nomap', nomap); if (!nomap) setTimeout(() => { try { map.invalidateSize(); } catch (e) { } }, 60); }
     setTimeout(updateStepStatus, 0);
+    setTimeout(setHdrH, 0); setTimeout(setHdrH, 400);
+    if (id === 't5') setTimeout(() => { try { window.__autoPreview && window.__autoPreview(); } catch (e) { } }, 800);
     if (id === 't3' || id === 't4' || id === 't5') { try { runFrequencyAndHydrology(); } catch (e) { } }
     if (id === 't4') { try { if (chartInstance) chartInstance.resize(); } catch (e) { } }
   };
   window.showWsTab = showTab;
   document.getElementById('tabBar').addEventListener('click', (e) => { const b = e.target.closest('button[data-tab]'); if (b) showTab(b.dataset.tab); });
-  try { const t = localStorage.getItem('wsTab'); if (t && document.getElementById('pane_' + t)) showTab(t); } catch (e) { }
+  try { localStorage.removeItem('wsTab'); } catch (e) { }   // 每次開啟都從第 1 步驟開始
   { const hh = document.getElementById('stepHint'); if (hh && !hh.innerHTML) showTab('t1'); }
 
   const lp = document.getElementById('leftPanel'), vs = document.getElementById('vSplit'), rp = document.getElementById('rightPanel');
@@ -7041,6 +7168,49 @@ map.on(L.Draw.Event.CREATED, e => applyWatershedGeometry({ feature: e.layer.toGe
       const stCard = document.getElementById('thiessenBody').closest('.card');
       if (stCard) { pane.insertBefore(stCard, card.nextSibling); }
     }
+  } catch (e) { console.warn(e); }
+
+  // ② 頁：上傳區與資料整理可收合、站表固定表頭並限高
+  try {
+    const pane = document.getElementById('pane_t2');
+    const mk = (card, title, open) => {
+      if (!card) return;
+      const h3 = card.querySelector('h3'); const det = document.createElement('details'); det.className = 'collCard'; det.open = open;
+      const sum = document.createElement('summary'); if (h3) { h3.querySelector('span').textContent = title; sum.appendChild(h3); }
+      det.appendChild(sum); while (card.firstChild) det.appendChild(card.firstChild);
+      card.appendChild(det);
+    };
+    mk(document.getElementById('rainUploadCard'), '📥 雨量資料上傳與 Google Drive（點此展開／收合）', false);
+    mk(document.getElementById('cleanPanel').closest('.card'), '② 雨量資料整理與 24 小時換算（點此展開／收合）', false);
+    const tb = document.getElementById('thiessenBody').closest('table');
+    if (tb && !tb.parentNode.classList.contains('stWrap')) { const w = document.createElement('div'); w.className = 'stWrap'; tb.parentNode.insertBefore(w, tb); w.appendChild(tb); }
+  } catch (e) { console.warn(e); }
+
+  // ④ 頁：右欄＝洪峰成果＋CN 查表與土石流（左欄：雨型與降雨強度、集流時間與單位歷線參數）
+  try {
+    const pane = document.getElementById('pane_t4');
+    const cards = [...pane.children].filter(c => c.classList.contains('card'));
+    const c2 = cards[1], c3 = cards[2], cn = document.getElementById('cnLookup');
+    if (c2 && c3 && cn && cn.parentNode === c2) {
+      const nc = document.createElement('div'); nc.className = 'card';
+      nc.innerHTML = '<h3><span>CN 查表與土石流潛勢溪流</span></h3>';
+      let n = cn; const mv = []; while (n) { mv.push(n); n = n.nextElementSibling; }
+      mv.forEach(x => nc.appendChild(x));
+      const wrap = document.createElement('div'); wrap.id = 't4Right';
+      pane.insertBefore(wrap, c3); wrap.appendChild(c3); wrap.appendChild(nc);
+    }
+  } catch (e) { console.warn(e); }
+
+  // ⑥ 報告預覽：產出按鈕在左欄，預覽在右欄
+  try {
+    const gen = () => { window.__reportNewTab = false; document.getElementById('btnGenerateReport').click(); };
+    document.getElementById('btnPreviewRefresh').addEventListener('click', gen);
+    document.getElementById('btnPreviewNewTab').addEventListener('click', () => {
+      if (window.__lastReportHTML && window.__reportPreviewFor === lastReportData) { const w = window.open('', '_blank'); w.document.write(window.__lastReportHTML); w.document.close(); }
+      else { window.__reportNewTab = true; document.getElementById('btnGenerateReport').click(); }
+    });
+    // 進入 ⑥ 時若已有分析結果且預覽已過期，自動更新
+    window.__autoPreview = () => { if (typeof lastReportData !== 'undefined' && lastReportData && window.__reportPreviewFor !== lastReportData) gen(); };
   } catch (e) { console.warn(e); }
 
   // 6. CN 與固定損失 φ 互斥
