@@ -479,6 +479,7 @@
   <!-- Step 5: 水文地文參數、控制點座標、1,000 ha 分流、含砂水流與農村水保署土石流潛勢溪流演算 -->
   <div class="card">
     <h3><span>集流時間・有效雨量・含砂水流與土石流流量</span><span id="methodBadge" class="badge">--</span></h3>
+    <div id="chkPanel" style="display:none; margin-bottom:6px; border:1px solid #475569; border-radius:6px; padding:6px 8px; font-size:12px; line-height:1.55;"></div>
     <div class="metric" style="margin-bottom:6px; border-left:3px solid #ef4444;">
       <span>📍 集水區控制點座標 (TWD97 二度分帶 / WGS84 經緯度)</span>
       <strong id="ui_OutletCoord" style="color:#fde047;">請點擊地圖河道選取控制點</strong>
@@ -2446,7 +2447,7 @@ function applyWatershedGeometry({ feature, L_m, H_m, channelCoords, outletLatLon
   // 由主河道縱坡降自動推算溪床坡度角 theta (度) 供土石流體積濃度計算
   const slopeRatio = elevDiffM / flowLengthM;
   const slopeDeg = Math.min(45, Math.max(1, +(Math.atan(slopeRatio) * 180 / Math.PI).toFixed(1)));
-  document.getElementById('input_df_theta').value = slopeDeg;
+  document.getElementById('input_df_theta').value = slopeDeg; dfThetaTouched = false;
 
   // 檢查集水區內或控制點 1.5km 內是否包含農村水保署土石流潛勢溪流
   let matchedDF = null;
@@ -3911,6 +3912,7 @@ function analyzeStandardFrequency(sampleArray) {
   return { results, bestCode, anyPassed };
 }
 
+const TC_MIN_HR = 0.083;   // 最小集流時間 5 分鐘（0.083 hr）
 function calcRzihaTc(L_m, H_m) {
   const l_m = parseFloat(document.getElementById('input_overland_l').value) || 300;
   const v_ms = parseFloat(document.getElementById('input_overland_v').value) || 0.5;
@@ -3920,7 +3922,7 @@ function calcRzihaTc(L_m, H_m) {
   const W_kmh = 72 * Math.pow(H_km / L_km, 0.6);
   const tPrime_hr = L_km / W_kmh;
   const TcRaw = t0_hr + tPrime_hr;
-  return { l_km: l_m / 1000, v_ms, t0_hr, W_kmh, tPrime_hr, TcRaw, Tc_hr: Math.max(0.17, +TcRaw.toFixed(2)), TcFloored: TcRaw < 0.165 };
+  return { l_km: l_m / 1000, v_ms, t0_hr, W_kmh, tPrime_hr, TcRaw, Tc_hr: Math.max(TC_MIN_HR, +TcRaw.toFixed(2)), TcFloored: TcRaw < TC_MIN_HR };
 }
 
 function calcDimensionlessIntensity(P_annual_mm, Tc_hr, T_yr) {
@@ -4617,8 +4619,8 @@ function computeStationFrequencies(useList, convInfo) {
     const scr = screenOutliers(years, sample, new Set(), csX.on);
     if (scr.tested) { years = scr.years; sample = scr.sample; if (scr.flagged.length) note = `已處理離群值：${scr.flagged.map(f => f.year + '(' + f.value.toFixed(0) + ')').join('、')}`; }
     let freq = null;
-    if (sample.length >= 8) { try { freq = analyzeStandardFrequency(sample); } catch (e) { note = "頻率分析失敗：" + e.message; } }
-    else note = `樣本僅 ${sample.length} 年，不足 8 年，不做頻率分析`;
+    if (sample.length >= 10) { try { freq = analyzeStandardFrequency(sample); } catch (e) { note = "頻率分析失敗：" + e.message; } }
+    else note = `樣本僅 ${sample.length} 年，不足 10 年，不做頻率分析`;
     const out = { years, sample, method, freq, note };
     stationFreqCache.set(key, out);
     return { st, ...out };
@@ -4841,9 +4843,12 @@ function renderCnRows() {
 function renderCnResult() {
   const el = document.getElementById('cnResult'); if (!el) return;
   const r = computeLookupCN();
+  const btnA = document.getElementById('btnCnApply');
+  const sumBad = !r || Math.abs(r.psum - 100) > 0.1;
+  if (btnA) { btnA.disabled = sumBad; btnA.style.opacity = sumBad ? 0.45 : 1; btnA.style.cursor = sumBad ? 'not-allowed' : ''; }
   if (!r) { el.textContent = '請至少輸入一列且面積比例 > 0。'; return; }
   el.innerHTML = r.detail.map(d => `${d.label}　土壤 ${d.soil}　${d.pct}%　CN = <strong>${d.cn}</strong>`).join('<br>') +
-    `<br>面積加權 CN = <strong>${r.raw}</strong>${r.psum !== 100 ? `（面積比例合計 ${r.psum}%，已正規化）` : ''}${r.capped ? '；依手冊 4.4 取 70' : ''}　→ 套用值 <strong style="color:#facc15;">${r.cn}</strong>`;
+    `<br>面積加權 CN = <strong>${r.raw}</strong>${sumBad ? `<br><span style="color:#f87171;">🔴 各土地利用面積比例總和為 ${+r.psum.toFixed(2)}%，須等於 100% 才可套用加權 CN。</span>` : ''}${r.capped ? '；依手冊 4.4 取 70' : ''}　→ 套用值 <strong style="color:#facc15;">${r.cn}</strong>`;
 }
 document.addEventListener('click', (e) => {
   const t = e.target; if (!t || !t.closest) return;
@@ -4851,7 +4856,7 @@ document.addEventListener('click', (e) => {
   if (t.classList && t.classList.contains('cn-del') && row) { CN_ROWS.splice(+row.dataset.i, 1); if (!CN_ROWS.length) CN_ROWS.push({ use: "S:7", soil: "B", pct: 100 }); renderCnRows(); }
   else if (t.id === 'btnCnAdd') { CN_ROWS.push({ use: "S:7", soil: "B", pct: 0 }); renderCnRows(); }
   else if (t.id === 'btnCnApply') {
-    const r = computeLookupCN(); if (!r) return;
+    const r = computeLookupCN(); if (!r || Math.abs(r.psum - 100) > 0.1) return;
     CN_APPLIED = { cn: r.cn, raw: r.raw, capped: r.capped, detail: r.detail, psum: r.psum };
     document.getElementById('input_CN').value = r.cn;
     runFrequencyAndHydrology();
@@ -5061,8 +5066,113 @@ function stepLabelOf(ds) { return ds < 1 - 1e-9 ? Math.round(ds * 60) + ' 分鐘
 // ============================================================================
 let chartInstance = null;
 
+
+// ============================================================================
+// 防呆檢核：🔴 阻斷（停止計算）／🟠 警告／🟡 提醒；結果顯示於上方提示區，並寫入報告備註
+// ============================================================================
+let CHECKS = [];
+let dfThetaTouched = false;   // 使用者是否手動改過溪床坡度 θ（DEM 自動帶入時為 false）
+const CHK_LV = { block: { icon: '🔴', name: '阻斷', color: '#f87171', bg: '#fef2f2' }, warn: { icon: '🟠', name: '警告', color: '#fb923c', bg: '#fff7ed' }, info: { icon: '🟡', name: '提醒', color: '#fde047', bg: '#fefce8' } };
+function chkAdd(lv, cat, id, msg) { if (!CHECKS.some(c => c.id === id)) CHECKS.push({ lv, cat, id, msg }); }
+function chkReset() { CHECKS = []; }
+function chkBlocks() { return CHECKS.filter(c => c.lv === 'block'); }
+function chkEsc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function chkRender() {
+  const el = document.getElementById('chkPanel'); if (!el) return;
+  if (!CHECKS.length) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  const order = { block: 0, warn: 1, info: 2 };
+  const rows = CHECKS.slice().sort((a, b) => order[a.lv] - order[b.lv]);
+  el.style.display = 'block';
+  el.style.borderColor = rows[0].lv === 'block' ? '#ef4444' : rows[0].lv === 'warn' ? '#f97316' : '#eab308';
+  el.innerHTML = '<div style="color:#e2e8f0; font-weight:bold; margin-bottom:2px;">防呆檢核</div>' +
+    rows.map(c => `<div style="color:${CHK_LV[c.lv].color};">${CHK_LV[c.lv].icon} <strong>${CHK_LV[c.lv].name}・${c.cat}</strong>：${chkEsc(c.msg)}</div>`).join('');
+}
+// 報告備註（表格：列間可換頁並重複表頭）
+function chkReportHTML(list, chapterNo) {
+  if (!list || !list.length) return '';
+  const order = { block: 0, warn: 1, info: 2 };
+  const rows = list.slice().sort((a, b) => order[a.lv] - order[b.lv]);
+  return `<h3>${chapterNo}、檢核提示與備註</h3>
+  <p>本次分析經程式防呆檢核，產生下列提示，供審查參考（🟠 警告：已自動修正或建議複核；🟡 提醒：計算正常，請確認適用性）。</p>
+  <table>
+    <thead><tr><th style="width:12%;">等級</th><th style="width:14%;">類別</th><th>說明</th></tr></thead>
+    <tbody>${rows.map(c => `<tr><td style="text-align:center;">${CHK_LV[c.lv].icon} ${CHK_LV[c.lv].name}</td><td style="text-align:center;">${c.cat}</td><td style="text-align:left;">${chkEsc(c.msg)}</td></tr>`).join('')}</tbody>
+  </table>`;
+}
+// 執行前檢核（輸入面）：集流時間、土石流坡度、CN、雨量站
+function chkPreRun(nChecked, useList, hornerOnly) {
+  const wp = currentWatershedParams;
+  const numOr = (id, d) => { const e = document.getElementById(id); const v = e ? parseFloat(e.value) : NaN; return v || d; };
+  // 一、集流時間
+  if (wp) {
+    const L = wp.L_m, H = wp.H_m;
+    if (!(L > 0) || !(H > 0)) chkAdd('block', '集流時間', 'tc-LH', '控制點高程差或流路長異常（小於等於 0），無法計算集流時間，請重新點選河道或檢核 DEM。');
+    else {
+      const l = numOr('input_overland_l', 300);
+      if (l >= L) chkAdd('block', '集流時間', 'tc-lL', `漫地流長 ${l} m 不得大於或等於全流路長 ${+L.toFixed(1)} m，請重新確認流路參數。`);
+      if (l > 300) chkAdd('warn', '集流時間', 'tc-l300', '漫地流長超過 300 m，山坡地一般漫地流長建議小於 300 m，請確認是否已進入明顯溝渠。');
+      const rz = calcRzihaTc(L, H), V = rz.W_kmh / 3.6;
+      if (V > 8) chkAdd('warn', '集流時間', 'tc-V', `渠道計算流速達 ${V.toFixed(1)} m/s（大於 8 m/s）；山區陡坡採經驗公式易高估流速並低估集流時間，建議改以曼寧公式或實測坡度複核。`);
+      else if (V > 5) chkAdd('info', '集流時間', 'tc-V', `渠道計算流速 ${V.toFixed(1)} m/s（大於 5 m/s）；山區陡坡採經驗公式可能高估流速並低估集流時間，必要時以曼寧公式或實測坡度複核。`);
+      const tcMin = rz.TcRaw * 60;
+      if (tcMin < 10) chkAdd('info', '集流時間', 'tc-short', `計算集流時間僅 ${tcMin.toFixed(1)} 分鐘（小於 10 分鐘），代入強度公式易產生極端降雨強度；本工具最小集流時間採 5 分鐘${rz.TcFloored ? '，本案已以 5 分鐘計' : ''}，請確認是否符合規範要求。`);
+    }
+  }
+  // 二、土石流坡度
+  if (document.getElementById('chkDebrisStream').checked) {
+    const th = numOr('input_df_theta', 8.5), ph = numOr('input_df_phi', 35.0);
+    if (th >= ph) chkAdd('info', '土石流', 'df-thphi', `溪床坡度 ${th}° 大於或等於內摩擦角 ${ph}°，Takahashi 公式分母為零或負值而不適用，系統已自動改用 Lien & Tsai 公式計算濃度，請確認 θ、φ 輸入是否正確。`);
+    else if (th > 20) chkAdd('warn', '土石流', 'df-th20', '溪床坡度超過 20°，請確認輸入值為土石流「流動段」平均坡度，而非上游崩塌源頭陡坡。');
+    if (th < 10) chkAdd('info', '土石流', 'df-th10', `溪床坡度僅 ${th}°（小於 10°），屬土石流堆積區段，建議確認控制點位置，或改以一般含砂水流（α）評估。`);
+    if (!dfThetaTouched) chkAdd('info', '土石流', 'df-dem', `目前坡度 ${th}° 為 DEM 全流路平均坡度，審查實務建議改採「發生段／流動段」坡度，請依縱斷面圖核對後調整。`);
+  }
+  // 三、CN
+  const cnEl = document.getElementById('input_CN'), cn = cnEl ? parseFloat(cnEl.value) : NaN;
+  if (isFinite(cn)) {
+    if (cn < 25 || cn > 100) chkAdd('block', 'CN 值', 'cn-range', 'CN 值須介於 25 至 100 之間（手冊表 4-2 最小值為 25），請重新輸入。');
+    if (wp && wp.A_ha < 1000) chkAdd('info', 'CN 值', 'cn-small', '本集水區面積小於 1,000 ha，合理化公式僅使用逕流係數 C；所填 CN 值僅套用於對照輸出之單位歷線法。');
+    if (typeof CN_APPLIED !== 'undefined' && CN_APPLIED && CN_APPLIED.capped && Math.abs(CN_APPLIED.cn - cn) < 1e-9)
+      chkAdd('info', 'CN 值', 'cn-cap70', `原始加權 CN 為 ${CN_APPLIED.raw}，已依《出流管制技術手冊》4.4 截斷為 70；若本案屬林業／水保天然崩塌地治理（非開發案），請取消勾選以免低估逕流量。`);
+  }
+  // 四、雨量站
+  if (hornerOnly) {
+    chkAdd('info', '雨量站', 'st-horner', '目前採水利署 Horner 公式且無可用之雨量站資料，僅以 Horner 係數計算降雨強度（不做雨量頻率分析、不使用實測雨型），報告已註明。');
+  } else {
+    const wsum = useList.reduce((a, s) => a + (+s.weight || 0), 0);
+    if (nChecked === 0 || useList.length === 0 || !(wsum > 0)) chkAdd('block', '雨量站', 'st-none', '尚未勾選任何具雨量資料之測站，請於清單勾選測站或上傳雨量資料後再執行分析。');
+    else {
+      const hasH = st => stationHasHourly(getStationDB(st));
+      if (!useList.some(hasH) && document.getElementById('select_stormType') && document.getElementById('select_stormType').value === 'EVENT') {
+        document.getElementById('select_stormType').value = 'SAMERANK';
+        chkAdd('warn', '雨量站', 'st-event', '目前採用之雨量站皆無逐時資料（僅有日資料），無法建構實測最大事件雨型；系統已自動切換為「同位序法」。');
+      }
+      const cs = getCleanSettings();
+      if (cs.on && (cs.gapH > 0 || cs.gapD > 0) && useList.filter(s => !isWraStation(s)).length < 2)
+        chkAdd('info', '雨量站', 'st-gap', '目前採用之 CODiS 站不足 2 站（水利署站不參與逐時補遺），缺漏比值補遺功能將略過不執行。');
+    }
+  }
+}
+// 計算後檢核：混用站、單站有效年數、Cd 截斷
+function chkPostRun(useList, basis, stationFreqs, dfMetrics, hornerOnly) {
+  if (!hornerOnly) {
+    const hs = useList.filter(s => stationHasHourly(getStationDB(s)));
+    const ds = useList.filter(s => !stationHasHourly(getStationDB(s)) && stationHasDaily(getStationDB(s)));
+    if (hs.length && ds.length) {
+      const f = basis && basis.convInfo ? basis.convInfo.factor.toFixed(2) : '—';
+      chkAdd('info', '雨量站', 'st-mix', `採用測站同時包含時資料與日資料站：時資料站直接取連續 24hr 最大值，日資料站乘以區域修正係數（${f}）換算，報告將逐站標註資料來源（時資料站：${hs.map(s => s.name).join('、')}；日資料站：${ds.map(s => s.name).join('、')}）。`);
+    }
+    (stationFreqs || []).forEach(x => {
+      const n = x.sample ? x.sample.length : 0;
+      if (n < 10) chkAdd('warn', '雨量站', 'st-n-' + x.st.id, `測站「${x.st.name}」有效年數僅 ${n} 年（小於 10 年），無法執行 Bulletin 17B 離群檢定，且推估高重現期雨量不確定性偏高，建議擴大選站或合併鄰近撤站資料。`);
+    });
+  }
+  if (dfMetrics && dfMetrics.isDebris && dfMetrics.CdState === 'high' && dfMetrics.CdRaw != null)
+    chkAdd('warn', '土石流', 'df-cdcap', `依坡度 ${dfMetrics.thetaDeg}° 計算之理論濃度為 ${dfMetrics.CdRaw.toFixed(3)}，已超過上限 0.9 C_m（${dfMetrics.CD_MAX.toFixed(3)}），系統已自動截斷採用 ${dfMetrics.CD_MAX.toFixed(3)} 並註記於報告。`);
+}
+
 function runFrequencyAndHydrology() {
   if (!currentWatershedParams || currentThiessenList.length === 0) return;
+  chkReset();
 
   // 只使用「勾選且有 CODiS 雨量資料」的測站；不再退回雪嶺等其他站。
   // 任一勾選站缺資料時停止演算，要求先上傳該站 Excel (或取消勾選該站)。
@@ -5070,7 +5180,16 @@ function runFrequencyAndHydrology() {
   const missing = useList.filter(s => !stationHasData(s));
   // 僅用 Horner 係數模式：選用 Horner 公式且（無勾選站或勾選站缺雨量資料）時，略過雨量載入與頻率分析
   const hornerOnly = getIdfSource().src === 'HORNER' && (useList.length === 0 || missing.length > 0);
+  const nChecked = useList.length;
   if (hornerOnly && useList.length === 0) useList = currentThiessenList.slice();
+  chkPreRun(nChecked, useList, hornerOnly);
+  if (chkBlocks().length) {
+    chkRender();
+    const bm = chkBlocks().map(c => `${c.cat}：${chkEsc(c.msg)}`).join('<br>');
+    clearHydrologyOutputs('防呆檢核未通過（見上方提示）');
+    setStatus(`⛔ 防呆檢核未通過，已停止計算：<br>${bm}`, 'error');
+    return;
+  }
   if (!hornerOnly && (useList.length === 0 || missing.length > 0)) {
     const names = missing.map(s => `<strong>${s.name}${s.withdrawn ? '(撤銷站)' : ''}</strong> (${s.id})`).join("、");
     clearHydrologyOutputs("請先上傳勾選雨量站之雨量 Excel（或取消勾選無資料的站）");
@@ -5309,6 +5428,8 @@ function runFrequencyAndHydrology() {
   const chosenSedQ = chosenClearQ * (1 + alphaPct);
 
   const dfMetrics = calcDebrisFlowMetrics(chosenClearQ);
+  chkPostRun(useList, basis, stationFreqs, dfMetrics, hornerOnly);
+  chkRender();
   const rowDebris = chosenClearSeries.map(q => q * dfMetrics.amp);
 
   const peakBody = document.getElementById('peakSummaryBody');
@@ -5374,6 +5495,7 @@ function runFrequencyAndHydrology() {
     rowRat,
     stationFreqs,
     hornerOnly,
+    checks: CHECKS.slice(),
     rowTri,
     rowScs,
     rowUH,
@@ -6567,6 +6689,7 @@ document.getElementById('btnGenerateReport').addEventListener('click', async () 
     </tbody>
   </table>
   ${cpChapter}
+  ${chkReportHTML(d.checks, cpPts.length >= 2 ? '九' : '八')}
   ${appendixHTML}
   <h3>附錄　其他計算明細</h3>
   <div class="caption">表 A-5 集水區歷年最大 24 小時暴雨量一覽表（單位：mm${dataCutoffText(activeStations) ? '；' + dataCutoffText(activeStations) : ''}）</div>
@@ -6645,6 +6768,7 @@ initHornerUI(); renderCnRows();
 ['input_C', 'input_alpha', 'input_phi', 'input_overland_l', 'input_overland_v'].forEach(id => document.getElementById(id).addEventListener('change', runFrequencyAndHydrology));
 document.getElementById('chkDebrisStream').addEventListener('change', () => { dfAutoChecked = false; });   // 使用者手動切換後，不再被自動取消
 document.getElementById('chkDebrisStream').addEventListener('change', runFrequencyAndHydrology);
+document.getElementById('input_df_theta').addEventListener('change', () => { dfThetaTouched = true; });
 document.getElementById('input_df_theta').addEventListener('change', runFrequencyAndHydrology);
 document.getElementById('input_df_phi').addEventListener('change', runFrequencyAndHydrology);
 ['input_df_gs', 'input_df_gw'].forEach(id => document.getElementById(id).addEventListener('change', runFrequencyAndHydrology));
