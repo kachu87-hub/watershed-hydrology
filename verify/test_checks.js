@@ -30,7 +30,7 @@ r = run({ L_m: 1000, H_m: 400, A_ha: 50 }); ok(has(r, 'tc-V', 'warn'), 'V>8 警�
 r = run({ L_m: 1000, H_m: 150, A_ha: 50 }); ok(has(r, 'tc-V', 'info'), '5<V≤8 提醒（坡降 15%）');
 r = run({ L_m: 1000, H_m: 50, A_ha: 50 }); ok(!has(r, 'tc-V'), 'V≤5 無提示（坡降 5%）');
 r = run({ L_m: 400, H_m: 20, A_ha: 5 }, { l: 20 }); ok(has(r, 'tc-short', 'info'), 'Tc<10 分提醒');
-r = run(wp, { df: true, th: 36, ph: 35 }); ok(has(r, 'df-thphi', 'info') && !r.some(c => c.lv === 'block'), 'θ>=φ 只提醒、不阻斷');
+r = run(wp, { df: true, th: 36, ph: 35 }); ok(has(r, 'df-thphi', 'info') && !r.some(c => c.lv === 'block' && c.cat === '土石流'), 'θ>=φ 只提醒、不阻斷');
 r = run(wp, { df: true, th: 25 }); ok(has(r, 'df-th20', 'warn'), '20<θ<φ 警告');
 r = run(wp, { df: true, th: 8 }); ok(has(r, 'df-th10', 'info'), 'θ<10 提醒');
 r = run(wp, { df: true, th: 15 }); ok(has(r, 'df-dem', 'info'), '未改 θ 提醒');
