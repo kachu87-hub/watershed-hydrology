@@ -5121,7 +5121,7 @@ function chkPreRun(nChecked, useList, hornerOnly) {
   // 二、土石流坡度
   if (document.getElementById('chkDebrisStream').checked) {
     const th = numOr('input_df_theta', 8.5), ph = numOr('input_df_phi', 35.0);
-    if (th >= ph) chkAdd('block', '土石流', 'df-thphi', `溪床坡度 ${th}° 不可大於或等於內摩擦角 ${ph}°，否則 Takahashi 公式分母為零或負值，無法計算濃度。`);
+    if (th >= ph) chkAdd('info', '土石流', 'df-thphi', `溪床坡度 ${th}° 大於或等於內摩擦角 ${ph}°，Takahashi 公式分母為零或負值而不適用，系統已自動改用 Lien & Tsai 公式計算濃度，請確認 θ、φ 輸入是否正確。`);
     else if (th > 20) chkAdd('warn', '土石流', 'df-th20', '溪床坡度超過 20°，請確認輸入值為土石流「流動段」平均坡度，而非上游崩塌源頭陡坡。');
     if (th < 10) chkAdd('info', '土石流', 'df-th10', `溪床坡度僅 ${th}°（小於 10°），屬土石流堆積區段，建議確認控制點位置，或改以一般含砂水流（α）評估。`);
     if (!dfThetaTouched) chkAdd('info', '土石流', 'df-dem', `目前坡度 ${th}° 為 DEM 全流路平均坡度，審查實務建議改採「發生段／流動段」坡度，請依縱斷面圖核對後調整。`);
